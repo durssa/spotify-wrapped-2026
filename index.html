@@ -321,7 +321,7 @@ function title(s){return String(s).replace(/\b\w/g,function(c){return c.toUpperC
 function hourLabel(h){var s=h<12?"AM":"PM";var x=h%12;return (x===0?12:x)+" "+s}
 function mmss(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
 var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var RANGE_LABEL={long_term:"the last 12 months",medium_term:"the last 6 months",short_term:"the last 4 weeks"};
+var RANGE_LABEL={blend:"2026 so far",long_term:"the last 12 months",medium_term:"the last 6 months",short_term:"the last 4 weeks"};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
 
@@ -429,7 +429,7 @@ function buildModel(me,artists,tracks,recents,range){
 
 /* ---------- demo model (made-up artists) ---------- */
 var DEMO={
-  name:"",range:"long_term",
+  name:"",range:"blend",
   artists:[
     {name:"Velvet Static",img:null,genres:["Dream Pop","Shoegaze"]},
     {name:"Marlowe Finch",img:null,genres:["Indie Folk"]},
@@ -597,7 +597,7 @@ function buildSlides(m,demo){
   var rl=RANGE_LABEL[m.range]||"this year";
 
   S.push({theme:"coral",fg:"ink",html:
-    '<p class="say">'+(who?who+", here":"Here")+' is your music from '+rl+'.</p>'+
+    '<p class="say">'+(who?who+", here":"Here")+' is your '+rl+'.</p>'+
     '<h2 class="huge word">Wrapped</h2>'+
     '<p class="note">'+(demo?"Demo data with made-up artists. ":"")+'Tap the right side to keep going.</p>'});
 
@@ -760,19 +760,41 @@ document.addEventListener("keydown",function(e){
 var MSG_ID="msg";
 function setMsg(t,err){var m=$(MSG_ID);m.textContent=t;m.className="msg"+(err?" err":"")}
 
-function loadWrapped(range){
+/* Blend Spotify's three time ranges into a "2026 so far" estimate.
+   long_term (~12 months) alone over-weights long-time favourites, so recent
+   ranges count for more, and items that only rank in long_term sink. */
+var WEIGHTS={long_term:1.0,medium_term:1.4,short_term:0.6};
+function blend(lists,recents,isTrack){
+  var by={},order=[];
+  Object.keys(lists).forEach(function(rng){
+    (lists[rng]||[]).forEach(function(it,i){
+      if(!it||!it.id)return;
+      var o=by[it.id];
+      if(!o){o=by[it.id]={item:it,score:0};order.push(o)}
+      o.score+=WEIGHTS[rng]*(51-Math.min(i+1,50))/50;
+    });
+  });
+  if(isTrack&&recents){
+    recents.forEach(function(r){var tr=r.track;if(tr&&by[tr.id])by[tr.id].score+=0.08});
+  }
+  return order.sort(function(x,y){return y.score-x.score}).map(function(o){return o.item});
+}
+function loadWrapped(){
   setMsg("Loading your music…");
-  var q="?time_range="+range+"&limit=50";
-  return Promise.all([
-    api("/me").catch(function(){return {}}),
-    api("/me/top/artists"+q),
-    api("/me/top/tracks"+q),
-    api("/me/player/recently-played?limit=50").catch(function(){return {items:[]}})
-  ]).then(function(r){
-    var artists=r[1].items||[],tracks=r[2].items||[];
-    if(!artists.length&&!tracks.length){setMsg("Spotify has no listening data for that range yet. Try a longer time range.",true);return}
+  var R=["long_term","medium_term","short_term"];
+  var calls=[api("/me").catch(function(){return {}}),api("/me/player/recently-played?limit=50").catch(function(){return {items:[]}})];
+  R.forEach(function(rng){
+    calls.push(api("/me/top/artists?time_range="+rng+"&limit=50"));
+    calls.push(api("/me/top/tracks?time_range="+rng+"&limit=50"));
+  });
+  return Promise.all(calls).then(function(r){
+    var A={},T={};
+    R.forEach(function(rng,i){A[rng]=r[2+i*2].items||[];T[rng]=r[3+i*2].items||[]});
+    var recents=r[1].items||[];
+    var artists=blend(A,null,false),tracks=blend(T,recents,true);
+    if(!artists.length&&!tracks.length){setMsg("Spotify has no listening data for your account yet.",true);return}
     setMsg("");
-    start(buildModel(r[0],artists,tracks,r[3].items,range),false);
+    start(buildModel(r[0],artists.slice(0,50),tracks.slice(0,50),recents,"blend"),false);
   }).catch(function(e){setMsg(explain(e),true)});
 }
 
