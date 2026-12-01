@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Wrapped 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* Plan: bold full-bleed color slides in a 9:16 story stage; sized with container units so type scales with the stage. */
+:root{
+  --ink:#140d17;
+  --bone:#fbf3e4;
+  --coral:#ff5a3c;
+  --cobalt:#2a35ff;
+  --butter:#ffd23f;
+  --plum:#3b1050;
+  --mint:#7be0b5;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--bone);font-family:var(--body);overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Home ---------- */
+#home{height:100%;overflow-y:auto;display:flex;justify-content:center;padding:24px 16px 48px}
+.home-in{width:100%;max-width:560px;display:flex;flex-direction:column;gap:28px;padding-top:4vh}
+.home h1,.home-in h1{font-family:var(--display);font-weight:800;font-size:clamp(3rem,13vw,5.5rem);line-height:.92;letter-spacing:-.03em;text-wrap:balance}
+.home-in h1 span{color:var(--coral)}
+.lede{font-size:1.1rem;line-height:1.5;max-width:44ch;color:#d9cfc0}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-weight:600}
+.field input[type=text]{background:#231a27;border:2px solid #3a2d3f;border-radius:12px;padding:14px 16px;font-size:1.05rem;width:100%}
+.field input[type=text]:focus{border-color:var(--butter);outline:none}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{border:0;border-radius:999px;padding:15px 26px;font-weight:700;font-size:1.05rem;cursor:pointer;background:var(--butter);color:var(--ink);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:transparent;border:2px solid var(--bone);color:var(--bone)}
+.btn.dark{background:var(--ink);color:var(--bone)}
+.drop{border:2px dashed #5a4a60;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--butter);background:#231a27}
+.drop strong{font-size:1.05rem}
+.drop small{color:#b9ad9f;line-height:1.45}
+.steps{display:flex;flex-direction:column;gap:10px;color:#d9cfc0;line-height:1.5;padding-left:1.2em}
+.steps a{color:var(--butter)}
+.msg{min-height:1.4em;font-weight:600}
+.msg.err{color:#ff8f7a}
+.privacy{font-size:.9rem;color:#a99d90;line-height:1.5}
+
+/* ---------- Story ---------- */
+#story{height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.stage{position:relative;height:min(100%,880px);aspect-ratio:9/16;max-width:100%;overflow:hidden;container-type:size;border-radius:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+@media (max-width:520px){.stage{width:100%;height:100%;aspect-ratio:auto;border-radius:0}}
+.slide{position:absolute;inset:0;padding:18cqw 8cqw 8cqw;display:flex;flex-direction:column;justify-content:center;gap:4cqw;background:var(--bg);color:var(--fg);overflow:hidden}
+.t-coral{--bg:var(--coral);--fg:var(--ink);--accent:var(--bone);--soft:rgba(20,13,23,.16)}
+.t-cobalt{--bg:var(--cobalt);--fg:var(--bone);--accent:var(--butter);--soft:rgba(251,243,228,.18)}
+.t-butter{--bg:var(--butter);--fg:var(--ink);--accent:#c2260a;--soft:rgba(20,13,23,.14)}
+.t-plum{--bg:var(--plum);--fg:var(--bone);--accent:var(--mint);--soft:rgba(251,243,228,.14)}
+.t-mint{--bg:var(--mint);--fg:var(--ink);--accent:var(--plum);--soft:rgba(20,13,23,.14)}
+.bars{position:absolute;top:4cqw;left:4cqw;right:4cqw;display:flex;gap:1.2cqw;z-index:5}
+.seg{flex:1;height:.9cqw;min-height:3px;border-radius:99px;background:rgba(128,128,128,.4);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:currentColor;border-radius:99px}
+.ctl{position:absolute;top:7.5cqw;right:4cqw;z-index:5;display:flex;gap:2cqw}
+.ctl button{background:rgba(20,13,23,.35);color:var(--bone);border:0;width:9cqw;height:9cqw;border-radius:50%;cursor:pointer;font-size:4.4cqw;line-height:1;display:grid;place-items:center}
+.stage .bars,.stage .ctl{color:var(--bone)}
+.stage[data-fg=ink] .bars{color:var(--ink)}
+.side{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:2px solid #4a3b50;background:transparent;font-size:1.6rem;cursor:pointer;display:none}
+.side:hover{background:#231a27}
+#prev{left:calc(50% - 280px - 72px)} #next{right:calc(50% - 280px - 72px)}
+@media (min-width:900px) and (min-height:600px){.side{display:block}}
+
+.slide>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.slide>*:nth-child(2){animation-delay:.08s}.slide>*:nth-child(3){animation-delay:.16s}
+.slide>*:nth-child(4){animation-delay:.24s}.slide>*:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(3cqw)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide>*{animation:none}.btn{transition:none}}
+
+.say{font-family:var(--display);font-weight:700;font-size:6.2cqw;line-height:1.15}
+.huge{font-family:var(--display);font-weight:800;font-size:20cqw;line-height:.88;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big{font-family:var(--display);font-weight:800;font-size:13cqw;line-height:.95;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+.mid{font-family:var(--display);font-weight:700;font-size:8cqw;line-height:1;letter-spacing:-.02em}
+.note{font-size:4.6cqw;line-height:1.35;font-weight:600}
+.small{font-size:3.6cqw;line-height:1.4;opacity:.85}
+.accent{color:var(--accent)}
+.hint{position:absolute;bottom:5cqw;left:0;right:0;text-align:center;font-size:3.4cqw;opacity:.75}
+
+.art{width:100%;aspect-ratio:1;border-radius:3cqw;background:linear-gradient(135deg,hsl(var(--h) 85% 62%),hsl(calc(var(--h) + 55) 80% 32%));display:grid;place-items:center;font-family:var(--display);font-weight:800;color:rgba(255,255,255,.92);font-size:22cqw;letter-spacing:-.04em}
+.art.sm{width:11cqw;border-radius:1.6cqw;font-size:4.2cqw;flex:none}
+.hero-art{width:56cqw;align-self:flex-start;box-shadow:2cqw 2cqw 0 var(--fg)}
+
+.rank{list-style:none;display:flex;flex-direction:column;gap:3.4cqw;padding:0}
+.rank li{display:grid;grid-template-columns:6cqw 11cqw 1fr;align-items:center;column-gap:3cqw}
+.rank .n{font-family:var(--display);font-weight:800;font-size:6cqw;color:var(--accent)}
+.rank .nm{font-weight:700;font-size:4.6cqw;line-height:1.15;overflow-wrap:anywhere}
+.rank .st{font-size:3.5cqw;opacity:.85;font-variant-numeric:tabular-nums}
+.rank .bar{grid-column:3;height:1.4cqw;border-radius:99px;background:var(--soft);margin-top:1.2cqw;overflow:hidden}
+.rank .bar b{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+.chart{display:flex;align-items:flex-end;gap:1.2cqw;height:46cqw;border-bottom:.6cqw solid var(--fg)}
+.chart .col{flex:1;display:flex;align-items:flex-end;height:100%}
+.chart .col i{display:block;width:100%;background:var(--soft);border-radius:1cqw 1cqw 0 0;min-height:.6cqw}
+.chart .col.peak i{background:var(--accent)}
+.axis{display:flex;gap:1.2cqw;font-size:3.2cqw;font-weight:700}
+.axis span{flex:1;text-align:center}
+.axis.hrs span{text-align:left;flex:none}
+.axis.hrs{justify-content:space-between}
+
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.fact{background:var(--soft);border-radius:3cqw;padding:4cqw}
+.fact b{display:block;font-family:var(--display);font-weight:800;font-size:10cqw;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fact span{display:block;font-size:3.4cqw;line-height:1.3;margin-top:1.4cqw}
+.fact.wide{grid-column:1/-1}
+
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:4cqw}
+.sum h3{font-family:var(--display);font-size:4cqw;font-weight:700;margin-bottom:2cqw;opacity:.85}
+.sum ol{padding-left:4.6cqw;display:flex;flex-direction:column;gap:1.6cqw;font-weight:700;font-size:3.6cqw;line-height:1.2}
+.sum li::marker{color:var(--accent)}
+.sum-foot{display:flex;gap:6cqw}
+.sum-foot div b{display:block;font-family:var(--display);font-weight:800;font-size:8cqw;line-height:1;font-variant-numeric:tabular-nums}
+.sum-foot div span{font-size:3.2cqw}
+.row-btns{display:flex;flex-wrap:wrap;gap:2.4cqw;margin-top:1cqw}
+.row-btns .btn{padding:2.6cqw 4.6cqw;font-size:3.8cqw}
+.row-btns .btn.alt{border-color:var(--fg);color:var(--fg)}
+.row-btns .btn:not(.alt){background:var(--accent);color:var(--bg)}
+</style>
+<style>
+[hidden]{display:none!important}
+.art.img{background-size:cover;background-position:center;color:transparent}
+.field select{background:#231a27;border:2px solid #3a2d3f;border-radius:12px;padding:14px 16px;font-size:1.05rem;width:100%;color:var(--bone)}
+.field input[readonly]{color:#d9cfc0}
+.warn{background:#3a2420;border-radius:12px;padding:12px 14px;line-height:1.45;color:#ffd0c4}
+.who{display:flex;align-items:center;gap:3cqw}
+.pct{font-variant-numeric:tabular-nums}
+
+/* App shell: dark surfaces, mint accent, card layout, bottom player bar */
+:root{--surface:#151517;--raised:#1e1e22;--line:#2a2a30;--ui:#7be0b5;--muted:#a3a3ad}
+body{background:#0b0b0c}
+#home{background:linear-gradient(180deg,#183a30 0,#0b0b0c 340px) no-repeat;padding:0 16px 56px}
+.home-in{max-width:620px;gap:18px;padding-top:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.mark{font-weight:800;font-size:1.15rem;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.mark i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--ui)}
+.pill{background:var(--raised);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;color:var(--ui)}
+.home-in h1{font-family:var(--body);font-weight:800;letter-spacing:-.035em;font-size:clamp(2.6rem,11vw,4.4rem);line-height:1}
+.home-in h1 span{color:var(--ui)}
+.lede{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:1.05rem;font-weight:800}
+.field input[type=text],.field select{background:var(--raised);border:1px solid var(--line);border-radius:10px}
+.field input[type=text]:focus,.field select:focus{border-color:var(--ui);outline:none}
+.btn{background:var(--ui);color:#06150f}
+.btn.alt{border:1px solid #4a4a52;color:var(--bone)}
+.steps{list-style:none;padding:0;counter-reset:s;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;color:#cfcfd6}
+.steps li::before{content:counter(s);background:var(--raised);color:var(--ui);font-weight:800;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.steps a{color:var(--ui)}
+.privacy{color:var(--muted)}
+.msg{color:var(--ui)}
+
+#story{flex-direction:column;gap:12px;padding:12px 0 0;background:#0b0b0c}
+.stage{flex:1;min-height:0;height:auto;max-height:880px;border-radius:18px}
+@media (max-width:520px){.stage{border-radius:0}}
+.player{width:min(100%,calc((100dvh - 96px) * 9 / 16),495px);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+@media (max-width:520px){.player{width:calc(100% - 24px)}}
+.player .cnt{flex:1;font-weight:700;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pbtn{width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:var(--bone);font-size:1.25rem;cursor:pointer;display:grid;place-items:center}
+.pbtn:hover{background:var(--raised)}
+.pbtn.main{background:var(--ui);color:#06150f;width:46px;height:46px}
+.pbtn.main:hover{background:#9af0d0}
+.drop{border:2px dashed #3a3a42;background:var(--raised)}
+.drop.over{border-color:var(--ui)}
+.drop input{margin-top:6px}
+.tag{display:inline-block;font-size:.75rem;font-weight:800;color:#06150f;background:var(--ui);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.sub{color:var(--muted);line-height:1.5;font-size:.95rem}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <div class="home-in">
+    <div class="topbar"><span class="mark"><i></i>Wrapped</span><span class="pill">2026</span></div>
+    <h1>Your year in music, <span>wrapped.</span></h1>
+    <p class="lede">Upload your Spotify data for real 2026 minutes and play counts, or connect your account for a quick look at your top artists, songs and genres.</p>
+
+    <div class="warn" id="warn" hidden></div>
+
+    <div class="card" id="connectCard">
+    <h2>Connect Spotify</h2><p class="sub">Fast. Shows your top lists for the last 4 weeks, 6 months or 12 months.</p>
+    <p class="warn" id="access" hidden>This site runs in Spotify's private testing mode. Your Spotify account email has to be added by the site owner before sign-in will work for you.</p>
+    <div class="field" id="cidField">
+      <label for="cid">Spotify Client ID</label>
+      <input id="cid" type="text" placeholder="Paste the Client ID from your Spotify app" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field" id="uriField">
+      <label for="uri">Redirect URI to add in your Spotify app</label>
+      <input id="uri" type="text" readonly>
+    </div>
+    <div class="field">
+      <label for="range">Time range</label>
+      <select id="range">
+        <option value="long_term" selected>Last 12 months</option>
+        <option value="medium_term">Last 6 months</option>
+        <option value="short_term">Last 4 weeks</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="connect" type="button">Connect Spotify</button>
+      <button class="btn alt" id="demo" type="button">Preview with demo data</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    </div>
+
+    <div class="card">
+    <h2>Upload my Spotify data<span class="tag">Real 2026 stats</span></h2>
+    <p class="sub">Works for anyone, no sign-in. Gives total minutes, play counts, your biggest month and your listening streak.</p>
+    <div class="field">
+      <label for="uname">Your name (optional)</label>
+      <input id="uname" type="text" maxlength="30" autocomplete="given-name">
+    </div>
+    <div class="drop" id="drop">
+      <strong>Drop the .zip from Spotify here</strong>
+      <small class="sub">Or the Streaming_History .json files inside it. Several files at once is fine.</small>
+      <input id="file" type="file" accept=".zip,.json,application/zip,application/json" multiple>
+    </div>
+    <p class="msg" id="umsg" role="status"></p>
+    <ol class="steps">
+      <li>Open <a href="https://www.spotify.com/account/privacy/" rel="noopener">Spotify account privacy</a>, tick <b>Extended streaming history</b>, and request it.</li>
+      <li>Confirm the email Spotify sends. The download link can take a few days, sometimes up to 30.</li>
+      <li>Drop the zip here. It is read on your device and never uploaded anywhere.</li>
+    </ol>
+    </div>
+
+    <div class="card" id="setupCard">
+    <h2>Setup, one time</h2>
+    <ol class="steps">
+      <li>Open the <a href="https://developer.spotify.com/dashboard" rel="noopener">Spotify developer dashboard</a> and create an app. Choose Web API.</li>
+      <li>Add the Redirect URI shown above, exactly as written, then save.</li>
+      <li>Under User Management, add the email of your Spotify account. Development Mode apps need a Premium owner and allow 5 users.</li>
+      <li>Paste the app's Client ID above and press Connect.</li>
+    </ol>
+    </div>
+    <p class="privacy">Sign-in uses Spotify's PKCE flow, so there is no client secret and no server. Your data goes from Spotify straight to this page and nowhere else.</p>
+  </div>
+</main>
+
+<section id="story" hidden aria-label="Your year in music">
+  <div class="stage" id="stage">
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="ctl">
+      <button id="close" type="button" aria-label="Back to start">✕</button>
+    </div>
+    <div class="slide" id="slide" aria-live="polite"></div>
+  </div>
+  <div class="player">
+    <span class="cnt" id="cnt"></span>
+    <button class="pbtn" id="prev" type="button" aria-label="Previous slide">⏮</button>
+    <button class="pbtn main" id="pause" type="button" aria-label="Pause">❚❚</button>
+    <button class="pbtn" id="next" type="button" aria-label="Next slide">⏭</button>
+  </div>
+</section>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id)}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function initials(s){var w=String(s).replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(Boolean);return ((w[0]||"?")[0]+((w[1]||"")[0]||"")).toUpperCase()}
+function art(name,cls,img){
+  if(img)return '<div class="art img '+(cls||"")+'" style="background-image:url(&quot;'+esc(img)+'&quot;)" aria-hidden="true"></div>';
+  return '<div class="art '+(cls||"")+'" style="--h:'+hue(name)+'" aria-hidden="true">'+esc(initials(name))+'</div>';
+}
+function title(s){return String(s).replace(/\b\w/g,function(c){return c.toUpperCase()})}
+function hourLabel(h){var s=h<12?"AM":"PM";var x=h%12;return (x===0?12:x)+" "+s}
+function mmss(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var RANGE_LABEL={long_term:"the last 12 months",medium_term:"the last 6 months",short_term:"the last 4 weeks"};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
+
+/* ---------- Spotify auth (Authorization Code with PKCE) ---------- */
+/* DEPLOY CONFIG: after you create your Spotify app, paste its Client ID between the quotes.
+   When set, visitors only see a Connect button (no Client ID or setup steps). */
+var CLIENT_ID="";
+var ENABLE_CONNECT=true; /* false hides the Spotify sign-in card (upload-only mode) */
+var SCOPES="user-top-read user-read-recently-played";
+var REDIRECT=location.origin+location.pathname;
+var token=null,tokenExp=0;
+
+function b64url(buf){
+  var s="",b=new Uint8Array(buf);
+  for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function randomString(n){
+  var a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a).slice(0,n);
+}
+function authorize(clientId,range){
+  var verifier=randomString(96),state=randomString(24);
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)).then(function(h){
+    ss("wr_verifier",verifier);ss("wr_state",state);ss("wr_range",range);ss("wr_cid",clientId);
+    var q=new URLSearchParams({
+      response_type:"code",client_id:clientId,scope:SCOPES,redirect_uri:REDIRECT,
+      state:state,code_challenge_method:"S256",code_challenge:b64url(h)
+    });
+    location.href="https://accounts.spotify.com/authorize?"+q.toString();
+  });
+}
+function exchange(code){
+  var body=new URLSearchParams({
+    grant_type:"authorization_code",code:code,redirect_uri:REDIRECT,
+    client_id:ss("wr_cid"),code_verifier:ss("wr_verifier")
+  });
+  return fetch("https://accounts.spotify.com/api/token",{
+    method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body
+  }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.error||"Token request failed");return j})})
+  .then(function(j){token=j.access_token;tokenExp=Date.now()+(j.expires_in-60)*1000});
+}
+function api(path){
+  return fetch("https://api.spotify.com/v1"+path,{headers:{Authorization:"Bearer "+token}}).then(function(r){
+    if(!r.ok){var e=new Error("HTTP "+r.status);e.status=r.status;throw e}
+    return r.json();
+  });
+}
+function explain(e){
+  if(e.status===401)return "Your Spotify session expired. Press Connect Spotify again.";
+  if(e.status===403)return "Spotify refused access. Add your account email under User Management in the dashboard, and check that the app owner has Premium.";
+  if(e.status===429)return "Spotify says too many requests. Wait a minute and try again.";
+  return e.message||"Something went wrong talking to Spotify.";
+}
+
+/* ---------- build the story model from API data ---------- */
+function buildModel(me,artists,tracks,recents,range){
+  var gw={},gtotal=0;
+  artists.forEach(function(a,i){var w=artists.length-i;(a.genres||[]).forEach(function(g){gw[g]=(gw[g]||0)+w;gtotal+=w})});
+  var genres=Object.keys(gw).sort(function(a,b){return gw[b]-gw[a]}).slice(0,5).map(function(g){return {name:title(g),pct:Math.round(gw[g]/gtotal*100)}});
+
+  var aw={};
+  tracks.forEach(function(t,i){
+    var al=t.album||{};var k=al.id||al.name;if(!k)return;
+    var o=aw[k]||(aw[k]={name:al.name,artist:((al.artists||t.artists||[])[0]||{}).name||"",img:((al.images||[])[0]||{}).url||null,w:0});
+    o.w+=tracks.length-i;
+  });
+  var albums=Object.keys(aw).map(function(k){return aw[k]}).sort(function(a,b){return b.w-a.w}).slice(0,5);
+
+  var dur=0,expl=0,oldest=null,newest=null;
+  tracks.forEach(function(t){
+    dur+=t.duration_ms||0;if(t.explicit)expl++;
+    var y=parseInt(((t.album||{}).release_date||"").slice(0,4),10);
+    if(y){
+      if(!oldest||y<oldest.y)oldest={y:y,name:t.name};
+      if(!newest||y>newest.y)newest={y:y,name:t.name};
+    }
+  });
+  var distinctGenres=Object.keys(gw).length;
+
+  var hours=null,recentN=0;
+  if(recents&&recents.length>=10){
+    hours=new Array(24).fill(0);recentN=recents.length;
+    recents.forEach(function(r){hours[new Date(r.played_at).getHours()]++});
+  }
+  return {
+    name:me.display_name||"",range:range,
+    artists:artists.slice(0,5).map(function(a){return {name:a.name,img:((a.images||[])[0]||{}).url||null,genres:(a.genres||[]).slice(0,3).map(title)}}),
+    tracks:tracks.slice(0,5).map(function(t){return {name:t.name,artist:(t.artists||[{}])[0].name||"",img:(((t.album||{}).images||[])[0]||{}).url||null}}),
+    genres:genres,
+    albums:albums.map(function(a){return {name:a.name,artist:a.artist,img:a.img}}),
+    hours:hours,recentN:recentN,
+    facts:{
+      distinctGenres:distinctGenres,
+      avgLen:tracks.length?mmss(dur/tracks.length):null,
+      explicitPct:tracks.length?Math.round(expl/tracks.length*100):null,
+      oldest:oldest,newest:newest,trackCount:tracks.length
+    }
+  };
+}
+
+/* ---------- demo model (made-up artists) ---------- */
+var DEMO={
+  name:"",range:"long_term",
+  artists:[
+    {name:"Velvet Static",img:null,genres:["Dream Pop","Shoegaze"]},
+    {name:"Marlowe Finch",img:null,genres:["Indie Folk"]},
+    {name:"The Paper Lanterns",img:null,genres:["Indie Rock","Jangle Pop"]},
+    {name:"Oko Dayo",img:null,genres:["Afrobeats"]},
+    {name:"Sable & Sun",img:null,genres:["Neo Soul"]}
+  ],
+  tracks:[
+    {name:"Glass Hours",artist:"Velvet Static",img:null},
+    {name:"Slow Tide",artist:"Marlowe Finch",img:null},
+    {name:"Neon Parking Lot",artist:"The Paper Lanterns",img:null},
+    {name:"Kettle Song",artist:"Oko Dayo",img:null},
+    {name:"Last Train Home",artist:"Sable & Sun",img:null}
+  ],
+  genres:[{name:"Dream Pop",pct:24},{name:"Indie Rock",pct:19},{name:"Afrobeats",pct:15},{name:"Neo Soul",pct:12},{name:"Indie Folk",pct:9}],
+  albums:[
+    {name:"Low Light",artist:"Velvet Static",img:null},
+    {name:"Harbor Letters",artist:"Marlowe Finch",img:null},
+    {name:"Parking Lot Anthems",artist:"The Paper Lanterns",img:null},
+    {name:"Dayo",artist:"Oko Dayo",img:null},
+    {name:"Soft Gold",artist:"Sable & Sun",img:null}
+  ],
+  hours:[1,0,0,0,0,0,0,1,1,2,2,3,2,2,2,3,3,4,5,6,8,9,7,3],recentN:50,
+  facts:{distinctGenres:41,avgLen:"3:42",explicitPct:18,oldest:{y:1994,name:"Kettle Song"},newest:{y:2026,name:"Glass Hours"},trackCount:50}
+};
+
+
+/* ---------- upload route: parse Spotify streaming history ---------- */
+var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MONTHS_FULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function countUp(){
+  var el=slideEl.querySelector("[data-count]");
+  if(!el||reduce)return;
+  var target=+el.getAttribute("data-count"),t0=performance.now(),dur=1300;
+  (function step(now){
+    var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=fmt(target*e);
+    if(k<1&&el.isConnected)requestAnimationFrame(step);
+  })(t0);
+}
+function norm(r){
+  if(!r||typeof r!=="object")return null;
+  var track=r.master_metadata_track_name!=null?r.master_metadata_track_name:r.trackName;
+  var artist=r.master_metadata_album_artist_name!=null?r.master_metadata_album_artist_name:r.artistName;
+  var ms=r.ms_played!=null?r.ms_played:r.msPlayed;
+  var ts=r.ts||(r.endTime?String(r.endTime).replace(" ","T")+":00Z":null);
+  if(!track||!artist||!ts||!(ms>0))return null;
+  var t=new Date(ts);if(isNaN(t))return null;
+  return {t:t,ms:ms,artist:artist,track:track};
+}
+function dayKey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function aggregate(events){
+  var years={},i,e;
+  for(i=0;i<events.length;i++)years[events[i].t.getFullYear()]=1;
+  var ys=Object.keys(years).map(Number);
+  var y=ys.indexOf(2026)>=0?2026:Math.max.apply(null,ys);
+  var hasEarlier=ys.some(function(v){return v<y});
+  var first={};
+  for(i=0;i<events.length;i++){e=events[i];var f=first[e.artist];if(f===undefined||e.t<f)first[e.artist]=e.t}
+  var monthMs=new Array(12).fill(0),hourMs=new Array(24).fill(0),days={},am={},tm={};
+  for(i=0;i<events.length;i++){
+    e=events[i];if(e.t.getFullYear()!==y)continue;
+    monthMs[e.t.getMonth()]+=e.ms;hourMs[e.t.getHours()]+=e.ms;
+    var dk=dayKey(e.t);days[dk]=(days[dk]||0)+e.ms;
+    var a=am[e.artist]||(am[e.artist]={name:e.artist,ms:0,plays:0});a.ms+=e.ms;if(e.ms>=30000)a.plays++;
+    var k=e.artist+"\u0000"+e.track;
+    var t=tm[k]||(tm[k]={name:e.track,artist:e.artist,ms:0,plays:0});t.ms+=e.ms;if(e.ms>=30000)t.plays++;
+  }
+  var artists=Object.keys(am).map(function(k){var o=am[k];return {name:o.name,min:o.ms/60000,plays:o.plays}}).sort(function(a,b){return b.min-a.min});
+  var tracks=Object.keys(tm).map(function(k){return tm[k]}).sort(function(a,b){return b.plays-a.plays||b.ms-a.ms});
+  var bestKey=null,bestMs=0,nums=[];
+  Object.keys(days).forEach(function(k){
+    if(days[k]>bestMs){bestMs=days[k];bestKey=k}
+    var p=k.split("-");nums.push(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5);
+  });
+  nums.sort(function(a,b){return a-b});
+  var streak=0,run=0;
+  for(i=0;i<nums.length;i++){run=(i>0&&nums[i]-nums[i-1]===1)?run+1:1;if(run>streak)streak=run}
+  var topDay=null;
+  if(bestKey){var bp=bestKey.split("-");topDay={label:MONTHS_FULL[+bp[1]-1]+" "+(+bp[2]),min:bestMs/60000}}
+  return {
+    year:y,
+    monthMin:monthMs.map(function(v){return v/60000}),
+    hourMin:hourMs.map(function(v){return v/60000}),
+    artists:artists.slice(0,5),tracks:tracks.slice(0,5),
+    uniqueArtists:artists.length,uniqueTracks:Object.keys(tm).length,
+    newArtists:hasEarlier?artists.filter(function(a){return first[a.name].getFullYear()===y}).length:null,
+    topDay:topDay,streak:streak,daysListened:nums.length
+  };
+}
+function buildUploadSlides(d,name){
+  var S=[],total=d.monthMin.reduce(function(a,b){return a+b},0),totalMin=Math.round(total);
+  var A=d.artists,T=d.tracks,who=name?esc(name):"";
+  S.push({theme:"coral",fg:"ink",html:
+    '<p class="say">'+(who?who+", here":"Here")+' is your '+d.year+' in sound.</p>'+
+    '<h2 class="huge">Wrap<br>ped</h2><p class="note">Tap the right side to keep going.</p>'});
+  S.push({theme:"cobalt",fg:"bone",html:
+    '<p class="say">This year you listened for</p>'+
+    '<div class="huge accent" data-count="'+totalMin+'">'+fmt(totalMin)+'</div><p class="mid">minutes</p>'+
+    '<p class="note">That is '+(total/1440).toFixed(1)+' days of nonstop music, across '+fmt(d.daysListened)+' different days.</p>'});
+  if(A.length){
+    var share=total>0?Math.round(A[0].min/total*100):0;
+    S.push({theme:"butter",fg:"ink",html:
+      '<p class="say">Your number one artist was</p><div class="hero-art">'+art(A[0].name)+'</div>'+
+      '<h2 class="big">'+esc(A[0].name)+'</h2>'+
+      '<p class="note">'+fmt(A[0].min)+' minutes across '+fmt(A[0].plays)+' plays. That is '+share+'% of your year.</p>'});
+    var maxA=A[0].min||1;
+    S.push({theme:"plum",fg:"bone",html:'<p class="mid">Your top artists</p><ol class="rank">'+A.map(function(a,i){
+      return '<li><span class="n">'+(i+1)+'</span>'+art(a.name,"sm")+
+        '<div><div class="nm">'+esc(a.name)+'</div><div class="st">'+fmt(a.min)+' min</div></div>'+
+        '<div class="bar"><b style="width:'+Math.max(4,a.min/maxA*100)+'%"></b></div></li>';
+    }).join("")+'</ol>'});
+  }
+  if(T.length){
+    S.push({theme:"mint",fg:"ink",html:'<p class="mid">Songs on repeat</p><ol class="rank">'+T.map(function(t,i){
+      return '<li><span class="n">'+(i+1)+'</span>'+art(t.name,"sm")+
+        '<div><div class="nm">'+esc(t.name)+'</div><div class="st">'+esc(t.artist)+' · '+fmt(t.plays)+' plays</div></div></li>';
+    }).join("")+'</ol><p class="note"><b>'+esc(T[0].name)+'</b> got '+fmt(T[0].plays)+' plays.</p>'});
+  }
+  var pm=peakIndex(d.monthMin),maxM=d.monthMin[pm]||1;
+  S.push({theme:"coral",fg:"ink",html:
+    '<p class="say">Your loudest month was</p><h2 class="big">'+MONTHS_FULL[pm]+'</h2>'+
+    '<div class="chart" role="img" aria-label="Minutes listened per month">'+d.monthMin.map(function(v,i){
+      return '<div class="col'+(i===pm?" peak":"")+'"><i style="height:'+Math.max(1,v/maxM*100)+'%"></i></div>';
+    }).join("")+'</div><div class="axis" aria-hidden="true">'+MONTHS.map(function(m){return '<span>'+m[0]+'</span>'}).join("")+'</div>'+
+    '<p class="note">'+fmt(d.monthMin[pm])+' minutes in '+MONTHS_FULL[pm]+'.</p>'});
+  var ph=peakIndex(d.hourMin),maxH=d.hourMin[ph]||1,p=personality(ph);
+  S.push({theme:"cobalt",fg:"bone",html:
+    '<p class="say">You listen most around '+hourLabel(ph)+'.</p><h2 class="big accent">'+p.t+'</h2>'+
+    '<div class="chart" role="img" aria-label="Minutes listened per hour of day">'+d.hourMin.map(function(v,i){
+      return '<div class="col'+(i===ph?" peak":"")+'"><i style="height:'+Math.max(1,v/maxH*100)+'%"></i></div>';
+    }).join("")+'</div><div class="axis hrs" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>'+
+    '<p class="note">'+p.s+'</p>'});
+  var facts='<div class="fact"><b>'+fmt(d.uniqueArtists)+'</b><span>different artists</span></div>'+
+            '<div class="fact"><b>'+fmt(d.uniqueTracks)+'</b><span>different songs</span></div>';
+  if(d.newArtists!=null)facts+='<div class="fact"><b>'+fmt(d.newArtists)+'</b><span>artists new to you this year</span></div>';
+  facts+='<div class="fact"><b>'+fmt(d.streak)+'</b><span>day listening streak</span></div>';
+  if(d.topDay)facts+='<div class="fact wide"><b>'+fmt(d.topDay.min)+' min</b><span>on '+esc(d.topDay.label)+', your biggest day</span></div>';
+  S.push({theme:"butter",fg:"ink",html:'<p class="mid">Some more numbers</p><div class="facts">'+facts+'</div>'});
+  S.push({theme:"plum",fg:"bone",summary:true,html:
+    '<p class="mid">'+(who?who+"’s ":"My ")+d.year+' Wrapped</p>'+
+    '<div class="sum"><div><h3>Top artists</h3><ol>'+A.map(function(a){return '<li>'+esc(a.name)+'</li>'}).join("")+'</ol></div>'+
+    '<div><h3>Top songs</h3><ol>'+T.map(function(t){return '<li>'+esc(t.name)+'</li>'}).join("")+'</ol></div></div>'+
+    '<div class="sum-foot"><div><b>'+fmt(totalMin)+'</b><span>minutes</span></div><div><b>'+esc(p.t)+'</b><span>your listening type</span></div></div>'+
+    '<div class="row-btns"><button class="btn" id="replay" type="button">Replay</button>'+
+    '<button class="btn alt" id="copy" type="button">Copy summary</button>'+
+    '<button class="btn alt" id="again" type="button">Start over</button></div>',
+    text:(name?name+"’s ":"My ")+d.year+" Wrapped: "+fmt(totalMin)+" minutes. Top artists: "+A.map(function(a){return a.name}).join(", ")+". Top songs: "+T.map(function(t){return t.name}).join(", ")+". Listening type: "+p.t+"."});
+  return S;
+}
+
+/* ---------- slides ---------- */
+function personality(h){
+  if(h>=5&&h<10)return {t:"Early Bird",s:"You start the day with a soundtrack."};
+  if(h>=10&&h<17)return {t:"Daylight Loyalist",s:"Your music runs through the working day."};
+  if(h>=17&&h<21)return {t:"Golden Hour Regular",s:"The evening is when your playlists come alive."};
+  return {t:"Night Owl",s:"When the world goes quiet, your queue gets loud."};
+}
+function peakIndex(arr){var b=0;for(var i=1;i<arr.length;i++)if(arr[i]>arr[b])b=i;return b}
+
+function buildSlides(m,demo){
+  var S=[],A=m.artists,T=m.tracks,G=m.genres,AL=m.albums,F=m.facts;
+  var first=(m.name||"").split(" ")[0];
+  var who=first?esc(first):"";
+  var rl=RANGE_LABEL[m.range]||"this year";
+
+  S.push({theme:"coral",fg:"ink",html:
+    '<p class="say">'+(who?who+", here":"Here")+' is your music from '+rl+'.</p>'+
+    '<h2 class="huge">Wrap<br>ped</h2>'+
+    '<p class="note">'+(demo?"Demo data with made-up artists. ":"")+'Tap the right side to keep going.</p>'});
+
+  if(A.length){
+    S.push({theme:"butter",fg:"ink",html:
+      '<p class="say">Your number one artist was</p>'+
+      '<div class="hero-art">'+art(A[0].name,"",A[0].img)+'</div>'+
+      '<h2 class="big">'+esc(A[0].name)+'</h2>'+
+      (A[0].genres.length?'<p class="note">'+A[0].genres.map(esc).join(" · ")+'</p>':"")});
+
+    S.push({theme:"plum",fg:"bone",html:
+      '<p class="mid">Your top artists</p>'+
+      '<ol class="rank">'+A.map(function(a,i){
+        return '<li><span class="n">'+(i+1)+'</span>'+art(a.name,"sm",a.img)+
+          '<div><div class="nm">'+esc(a.name)+'</div>'+(a.genres[0]?'<div class="st">'+esc(a.genres[0])+'</div>':"")+'</div></li>';
+      }).join("")+'</ol>'});
+  }
+
+  if(T.length){
+    S.push({theme:"mint",fg:"ink",html:
+      '<p class="mid">Songs on repeat</p>'+
+      '<ol class="rank">'+T.map(function(t,i){
+        return '<li><span class="n">'+(i+1)+'</span>'+art(t.name,"sm",t.img)+
+          '<div><div class="nm">'+esc(t.name)+'</div><div class="st">'+esc(t.artist)+'</div></div></li>';
+      }).join("")+'</ol>'+
+      '<p class="note"><b>'+esc(T[0].name)+'</b> was your most played.</p>'});
+  }
+
+  if(G.length){
+    var maxG=G[0].pct||1;
+    S.push({theme:"cobalt",fg:"bone",html:
+      '<p class="say">Your sound is mostly</p>'+
+      '<h2 class="big accent">'+esc(G[0].name)+'</h2>'+
+      '<ol class="rank">'+G.map(function(g,i){
+        return '<li style="grid-template-columns:6cqw 1fr"><span class="n">'+(i+1)+'</span>'+
+          '<div><div class="nm">'+esc(g.name)+' <span class="st pct">'+g.pct+'%</span></div></div>'+
+          '<div class="bar" style="grid-column:2"><b style="width:'+Math.max(4,g.pct/maxG*100)+'%"></b></div></li>';
+      }).join("")+'</ol>'});
+  }
+
+  if(AL.length){
+    S.push({theme:"coral",fg:"ink",html:
+      '<p class="mid">Albums you lived in</p>'+
+      '<ol class="rank">'+AL.map(function(a,i){
+        return '<li><span class="n">'+(i+1)+'</span>'+art(a.name,"sm",a.img)+
+          '<div><div class="nm">'+esc(a.name)+'</div><div class="st">'+esc(a.artist)+'</div></div></li>';
+      }).join("")+'</ol>'});
+  }
+
+  var p={t:"Listener"};
+  if(m.hours){
+    var ph=peakIndex(m.hours),maxH=m.hours[ph]||1;p=personality(ph);
+    S.push({theme:"plum",fg:"bone",html:
+      '<p class="say">You play the most music around '+hourLabel(ph)+'.</p>'+
+      '<h2 class="big accent">'+p.t+'</h2>'+
+      '<div class="chart" role="img" aria-label="Plays per hour of day">'+m.hours.map(function(v,i){
+        return '<div class="col'+(i===ph?" peak":"")+'"><i style="height:'+Math.max(1,v/maxH*100)+'%"></i></div>';
+      }).join("")+'</div>'+
+      '<div class="axis hrs" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>'+
+      '<p class="small">'+p.s+' Based on your last '+m.recentN+' plays.</p>'});
+  }
+
+  var facts='';
+  facts+='<div class="fact"><b>'+fmt(F.distinctGenres)+'</b><span>genres across your top artists</span></div>';
+  if(F.avgLen)facts+='<div class="fact"><b>'+F.avgLen+'</b><span>average song length</span></div>';
+  if(F.explicitPct!=null)facts+='<div class="fact"><b>'+F.explicitPct+'%</b><span>of your top songs are explicit</span></div>';
+  if(F.newest)facts+='<div class="fact"><b>'+F.newest.y+'</b><span>newest: '+esc(F.newest.name)+'</span></div>';
+  if(F.oldest)facts+='<div class="fact wide"><b>'+F.oldest.y+'</b><span>oldest in your top '+F.trackCount+': '+esc(F.oldest.name)+'</span></div>';
+  S.push({theme:"butter",fg:"ink",html:'<p class="mid">Some more numbers</p><div class="facts">'+facts+'</div>'});
+
+  S.push({theme:"cobalt",fg:"bone",summary:true,html:
+    '<p class="mid">'+(who?who+"’s ":"My ")+'2026 Wrapped</p>'+
+    '<div class="sum"><div><h3>Top artists</h3><ol>'+A.map(function(a){return '<li>'+esc(a.name)+'</li>'}).join("")+'</ol></div>'+
+    '<div><h3>Top songs</h3><ol>'+T.map(function(t){return '<li>'+esc(t.name)+'</li>'}).join("")+'</ol></div></div>'+
+    '<div class="sum-foot"><div><b>'+esc(G[0]?G[0].name:"Mixed")+'</b><span>top genre</span></div>'+(m.hours?'<div><b>'+esc(p.t)+'</b><span>your listening type</span></div>':"")+'</div>'+
+    '<div class="row-btns"><button class="btn" id="replay" type="button">Replay</button>'+
+    '<button class="btn alt" id="copy" type="button">Copy summary</button>'+
+    '<button class="btn alt" id="again" type="button">Start over</button></div>',
+    text:(first?first+"’s ":"My ")+"2026 Wrapped. Top artists: "+A.map(function(a){return a.name}).join(", ")+". Top songs: "+T.map(function(t){return t.name}).join(", ")+(G[0]?". Top genre: "+G[0].name:"")+"."});
+  return S;
+}
+
+/* ---------- player ---------- */
+var DUR=7000,slides=[],cur=0,elapsed=0,last=0,paused=false,held=false,running=false,downAt=0,autoplay=!reduce;
+var stage=$("stage"),slideEl=$("slide"),barsEl=$("bars"),pauseBtn=$("pause");
+
+function renderBars(){barsEl.innerHTML=slides.map(function(){return '<div class="seg"><i></i></div>'}).join("")}
+function updateBars(){
+  var segs=barsEl.children;
+  for(var i=0;i<segs.length;i++){
+    var w=i<cur?100:(i===cur?(autoplay?Math.min(100,elapsed/DUR*100):100):0);
+    segs[i].firstChild.style.width=w+"%";
+  }
+}
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));elapsed=0;
+  var s=slides[cur];
+  slideEl.className="slide t-"+s.theme;
+  stage.setAttribute("data-fg",s.fg);
+  slideEl.innerHTML=s.html;
+  slideEl.scrollTop=0;
+  updateBars();countUp();
+  if(s.summary)bindSummary(s);
+  $("cnt").textContent=(cur+1)+" / "+slides.length;
+  pauseBtn.style.visibility=autoplay?"visible":"hidden";
+}
+function loop(ts){
+  if(!running)return;
+  var dt=Math.min(ts-last,100);last=ts;
+  if(autoplay&&!paused&&!held&&cur<slides.length-1){
+    elapsed+=dt;
+    if(elapsed>=DUR)show(cur+1);
+  }
+  updateBars();
+  requestAnimationFrame(loop);
+}
+function start(model,demo){play(buildSlides(model,demo))}
+function play(S){
+  slides=S;
+  paused=false;pauseBtn.textContent="❚❚";pauseBtn.setAttribute("aria-label","Pause");
+  $("home").hidden=true;$("story").hidden=false;
+  renderBars();show(0);
+  running=true;last=performance.now();requestAnimationFrame(loop);
+}
+function stop(){running=false;$("story").hidden=true;$("home").hidden=false}
+
+function bindSummary(s){
+  $("replay").onclick=function(){show(0)};
+  $("again").onclick=stop;
+  $("copy").onclick=function(ev){
+    var b=ev.currentTarget;
+    try{navigator.clipboard.writeText(s.text).then(function(){b.textContent="Copied"},function(){b.textContent="Copy unavailable"})}
+    catch(err){b.textContent="Copy unavailable"}
+  };
+}
+
+stage.addEventListener("pointerdown",function(e){if(e.target.closest("button,a"))return;downAt=performance.now();held=true});
+["pointerup","pointercancel","pointerleave"].forEach(function(n){stage.addEventListener(n,function(){held=false})});
+stage.addEventListener("click",function(e){
+  if(e.target.closest("button,a"))return;
+  if(performance.now()-downAt>300)return;
+  var r=stage.getBoundingClientRect();
+  if(e.clientX-r.left<r.width/3)show(cur-1);else if(cur<slides.length-1)show(cur+1);
+});
+$("next").onclick=function(){if(cur<slides.length-1)show(cur+1)};
+$("prev").onclick=function(){show(cur-1)};
+$("close").onclick=stop;
+pauseBtn.onclick=function(){
+  paused=!paused;pauseBtn.textContent=paused?"▶":"❚❚";
+  pauseBtn.setAttribute("aria-label",paused?"Play":"Pause");
+};
+document.addEventListener("keydown",function(e){
+  if($("story").hidden)return;
+  if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();if(cur<slides.length-1)show(cur+1)}
+  else if(e.key==="ArrowLeft"){show(cur-1)}
+  else if(e.key==="Escape"){stop()}
+});
+
+/* ---------- home + data loading ---------- */
+function setMsg(t,err){var m=$("msg");m.textContent=t;m.className="msg"+(err?" err":"")}
+
+function loadWrapped(range){
+  setMsg("Loading your music…");
+  var q="?time_range="+range+"&limit=50";
+  return Promise.all([
+    api("/me"),
+    api("/me/top/artists"+q),
+    api("/me/top/tracks"+q),
+    api("/me/player/recently-played?limit=50").catch(function(){return {items:[]}})
+  ]).then(function(r){
+    var artists=r[1].items||[],tracks=r[2].items||[];
+    if(!artists.length&&!tracks.length){setMsg("Spotify has no listening data for that range yet. Try a longer time range.",true);return}
+    setMsg("");
+    start(buildModel(r[0],artists,tracks,r[3].items,range),false);
+  }).catch(function(e){setMsg(explain(e),true)});
+}
+
+function connect(){
+  var cid=CLIENT_ID||$("cid").value.trim(),range=$("range").value;
+  if(!/^[0-9a-f]{32}$/i.test(cid)){setMsg("Paste your Client ID first. It is 32 letters and numbers.",true);return}
+  ls("wr_cid",cid);
+  if(token&&Date.now()<tokenExp){loadWrapped(range);return}
+  setMsg("Opening Spotify…");
+  authorize(cid,range).catch(function(){setMsg("Could not start sign-in in this browser.",true)});
+}
+
+
+/* ---------- upload handlers ---------- */
+var HIST=/(^|\/)Streaming_?History[^\/]*\.json$/i;
+function umsg(t,err){var m=$("umsg");m.textContent=t;m.className="msg"+(err?" err":"")}
+function filesToTexts(files){
+  var jobs=[];
+  files.forEach(function(f){
+    if(/\.zip$/i.test(f.name)){
+      if(typeof JSZip==="undefined"){jobs.push(Promise.reject(new Error("nozip")));return}
+      jobs.push(JSZip.loadAsync(f).then(function(z){
+        var names=Object.keys(z.files).filter(function(n){return HIST.test(n)&&!/video|podcast/i.test(n)&&!z.files[n].dir});
+        return Promise.all(names.map(function(n){return z.files[n].async("string")}));
+      }));
+    }else if(/\.json$/i.test(f.name)){
+      jobs.push(f.text().then(function(s){return [s]}));
+    }
+  });
+  return Promise.all(jobs).then(function(r){return [].concat.apply([],r)});
+}
+function readUploads(list){
+  var files=Array.prototype.slice.call(list);
+  if(!files.some(function(f){return /\.(zip|json)$/i.test(f.name)})){umsg("Choose the .zip from Spotify, or the .json files inside it.",true);return}
+  umsg("Reading your files…");
+  filesToTexts(files).then(function(texts){
+    var events=[];
+    texts.forEach(function(s){
+      var arr;try{arr=JSON.parse(s)}catch(e){return}
+      if(!Array.isArray(arr))return;
+      for(var i=0;i<arr.length;i++){var n=norm(arr[i]);if(n)events.push(n)}
+    });
+    if(!events.length){umsg("No song plays found. Use the Extended streaming history download, which has Streaming_History_Audio files.",true);return}
+    var d=aggregate(events);
+    umsg(fmt(events.length)+" plays read. Showing "+d.year+".");
+    play(buildUploadSlides(d,$("uname").value.trim()));
+  }).catch(function(e){
+    umsg(e&&e.message==="nozip"?"Zip support did not load. Unzip the file and drop the .json files instead.":"Could not read those files. Use the unedited download from Spotify.",true);
+  });
+}
+$("file").addEventListener("change",function(e){if(e.target.files.length)readUploads(e.target.files)});
+var dropEl=$("drop");
+["dragenter","dragover"].forEach(function(n){dropEl.addEventListener(n,function(e){e.preventDefault();dropEl.classList.add("over")})});
+["dragleave","drop"].forEach(function(n){dropEl.addEventListener(n,function(e){e.preventDefault();dropEl.classList.remove("over")})});
+dropEl.addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files.length)readUploads(e.dataTransfer.files)});
+
+$("connect").onclick=connect;
+$("demo").onclick=function(){setMsg("");start(DEMO,true)};
+$("uri").value=REDIRECT;
+$("uri").addEventListener("focus",function(){this.select()});
+$("cid").value=ls("wr_cid")||"";
+
+(function init(){
+  var warn=$("warn");
+  if(!ENABLE_CONNECT){$("connectCard").hidden=true;$("setupCard").hidden=true;$("access").hidden=true}
+  else if(CLIENT_ID){
+    $("cidField").hidden=true;$("uriField").hidden=true;$("setupCard").hidden=true;$("access").hidden=false;
+  }
+  if(location.protocol==="file:"){
+    warn.hidden=false;
+    warn.textContent="Open this page from a local server, not by double-clicking the file. In this folder run: python3 -m http.server 8080 and visit http://127.0.0.1:8080/";
+  }else if(location.hostname==="localhost"){
+    warn.hidden=false;
+    warn.textContent="Spotify does not accept localhost redirects. Open this page at http://127.0.0.1:"+(location.port||"8080")+"/ instead.";
+  }
+  var p=new URLSearchParams(location.search);
+  if(p.has("error")){history.replaceState(null,"",location.pathname);setMsg("Spotify sign-in was cancelled or refused. Press Connect Spotify to try again.",true);return}
+  if(p.has("code")){
+    var code=p.get("code"),state=p.get("state"),range=ss("wr_range")||"long_term";
+    history.replaceState(null,"",location.pathname);
+    if(!state||state!==ss("wr_state")){setMsg("Sign-in check failed. Press Connect Spotify to start again.",true);return}
+    $("range").value=range;
+    setMsg("Signing in…");
+    exchange(code).then(function(){return loadWrapped(range)}).catch(function(e){setMsg(explain(e),true)});
+  }
+})();
+})();
+</script>
+</body>
+</html>
