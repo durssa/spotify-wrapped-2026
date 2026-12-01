@@ -243,12 +243,28 @@ body{background:#0b0b0c}
     </div>
 
     <div hidden>
-      <div id="cidField"><input id="cid" type="text" aria-label="Client ID"></div>
+      <div id="cidField"></div>
       <div id="uriField"><input id="uri" type="text" aria-label="Redirect URI"></div>
       <select id="range" aria-label="Time range"><option value="long_term" selected>Last 12 months</option></select>
       <button id="demo" type="button">Demo</button>
       <div id="setupCard"></div>
     </div>
+
+    <details class="card more">
+      <summary>Not on the invite list? Use your own Spotify app (Premium, 5 min)</summary>
+      <p class="sub">Spotify lets each Premium account make its own free developer app. Do this once and you can log in here with no invite.</p>
+      <ol class="steps">
+        <li>Go to the <a href="https://developer.spotify.com/dashboard" rel="noopener">Spotify developer dashboard</a>, log in, and press <b>Create app</b>. Any name works.</li>
+        <li>For Redirect URI paste <b id="myuri"></b> and tick <b>Web API</b>. Save.</li>
+        <li>Copy the <b>Client ID</b> from the app's page and paste it here.</li>
+      </ol>
+      <div class="field">
+        <label for="cid">Your Client ID</label>
+        <input id="cid" type="text" placeholder="32 letters and numbers" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="btn" id="connectOwn" type="button">Log in with my app</button>
+      <p class="msg" id="omsg" role="status"></p>
+    </details>
 
     <details class="card more">
       <summary>Can't log in? Use your Spotify data download instead</summary>
@@ -741,7 +757,8 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ---------- home + data loading ---------- */
-function setMsg(t,err){var m=$("msg");m.textContent=t;m.className="msg"+(err?" err":"")}
+var MSG_ID="msg";
+function setMsg(t,err){var m=$(MSG_ID);m.textContent=t;m.className="msg"+(err?" err":"")}
 
 function loadWrapped(range){
   setMsg("Loading your music…");
@@ -760,9 +777,11 @@ function loadWrapped(range){
 }
 
 function connect(){
-  var cid=CLIENT_ID||$("cid").value.trim(),range=$("range").value;
+  var own=this&&this.id==="connectOwn";
+  var cid=own?$("cid").value.trim():(CLIENT_ID||$("cid").value.trim()),range=$("range").value;
+  MSG_ID=own?"omsg":"msg";
   if(!/^[0-9a-f]{32}$/i.test(cid)){setMsg("Paste your Client ID first. It is 32 letters and numbers.",true);return}
-  ls("wr_cid",cid);
+  if(own)ls("wr_cid",cid);
   if(token&&Date.now()<tokenExp){loadWrapped(range);return}
   setMsg("Opening Spotify…");
   authorize(cid,range).catch(function(){setMsg("Could not start sign-in in this browser.",true)});
@@ -813,6 +832,8 @@ var dropEl=$("drop");
 dropEl.addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files.length)readUploads(e.dataTransfer.files)});
 
 $("connect").onclick=connect;
+$("connectOwn").onclick=connect;
+$("myuri").textContent=REDIRECT;
 $("demo").onclick=function(){setMsg("");start(DEMO,true)};
 $("uri").value=REDIRECT;
 $("uri").addEventListener("focus",function(){this.select()});
