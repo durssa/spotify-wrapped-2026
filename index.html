@@ -212,6 +212,18 @@ body{background:#0b0b0c}
 .steps li{display:block;position:relative;padding-left:44px;min-height:30px;padding-top:4px}
 .steps li::before{position:absolute;left:0;top:0}
 .huge.word{font-size:17cqw;white-space:nowrap}
+
+/* Simple home: one big login button */
+.home-in{padding-top:6vh;gap:22px}
+.cta{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:8px 0 18px}
+.bigbtn{font-size:1.2rem;padding:20px 40px}
+.more{gap:0;display:block}
+.more[open]>*+*{margin-top:14px}
+.more summary{cursor:pointer;font-weight:700;color:var(--muted);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:" +";color:var(--ui)}
+.more[open] summary::after{content:" −"}
+.more[open] summary{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -219,68 +231,43 @@ body{background:#0b0b0c}
 <main id="home">
   <div class="home-in">
     <div class="topbar"><span class="mark"><i></i>Wrapped</span><span class="pill">2026</span></div>
-    <h1>Your year in music, <span>wrapped.</span></h1>
-    <p class="lede">Upload your Spotify data for real 2026 minutes and play counts, or connect your account for a quick look at your top artists, songs and genres.</p>
+    <h1>Your 2026,<br><span>wrapped.</span></h1>
+    <p class="lede">Log in with Spotify and your Wrapped starts right away.</p>
 
     <div class="warn" id="warn" hidden></div>
 
-    <div class="card" id="connectCard">
-    <h2>Connect Spotify</h2><p class="sub">Fast. Shows your top lists for the last 4 weeks, 6 months or 12 months.</p>
-    <p class="warn" id="access" hidden>This site runs in Spotify's private testing mode. Your Spotify account email has to be added by the site owner before sign-in will work for you.</p>
-    <div class="field" id="cidField">
-      <label for="cid">Spotify Client ID</label>
-      <input id="cid" type="text" placeholder="Paste the Client ID from your Spotify app" autocomplete="off" spellcheck="false">
-    </div>
-    <div class="field" id="uriField">
-      <label for="uri">Redirect URI to add in your Spotify app</label>
-      <input id="uri" type="text" readonly>
-    </div>
-    <div class="field">
-      <label for="range">Time range</label>
-      <select id="range">
-        <option value="long_term" selected>Last 12 months</option>
-        <option value="medium_term">Last 6 months</option>
-        <option value="short_term">Last 4 weeks</option>
-      </select>
+    <div id="connectCard" class="cta">
+      <button class="btn bigbtn" id="connect" type="button">Log in with Spotify</button>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="sub" id="access" hidden>Invite only for now. If sign-in fails, ask the person who sent you this link to add your Spotify email.</p>
     </div>
 
-    <div class="actions">
-      <button class="btn" id="connect" type="button">Connect Spotify</button>
-      <button class="btn alt" id="demo" type="button">Preview with demo data</button>
-    </div>
-    <p class="msg" id="msg" role="status"></p>
-    </div>
-
-    <div class="card">
-    <h2>Upload my Spotify data<span class="tag">Real 2026 stats</span></h2>
-    <p class="sub">Works for anyone, no sign-in. Gives total minutes, play counts, your biggest month and your listening streak.</p>
-    <div class="field">
-      <label for="uname">Your name (optional)</label>
-      <input id="uname" type="text" maxlength="30" autocomplete="given-name">
-    </div>
-    <div class="drop" id="drop">
-      <strong>Drop the .zip from Spotify here</strong>
-      <small class="sub">Or the Streaming_History .json files inside it. Several files at once is fine.</small>
-      <input id="file" type="file" accept=".zip,.json,application/zip,application/json" multiple>
-    </div>
-    <p class="msg" id="umsg" role="status"></p>
-    <ol class="steps">
-      <li>Open <a href="https://www.spotify.com/account/privacy/" rel="noopener">Spotify account privacy</a>, tick <b>Extended streaming history</b>, and request it.</li>
-      <li>Confirm the email Spotify sends. The download link can take a few days, sometimes up to 30.</li>
-      <li>Drop the zip here. It is read on your device and never uploaded anywhere.</li>
-    </ol>
+    <div hidden>
+      <div id="cidField"><input id="cid" type="text" aria-label="Client ID"></div>
+      <div id="uriField"><input id="uri" type="text" aria-label="Redirect URI"></div>
+      <select id="range" aria-label="Time range"><option value="long_term" selected>Last 12 months</option></select>
+      <button id="demo" type="button">Demo</button>
+      <div id="setupCard"></div>
     </div>
 
-    <div class="card" id="setupCard">
-    <h2>Setup, one time</h2>
-    <ol class="steps">
-      <li>Open the <a href="https://developer.spotify.com/dashboard" rel="noopener">Spotify developer dashboard</a> and create an app. Choose Web API.</li>
-      <li>Add the Redirect URI shown above, exactly as written, then save.</li>
-      <li>Under User Management, add the email of your Spotify account. Development Mode apps need a Premium owner and allow 5 users.</li>
-      <li>Paste the app's Client ID above and press Connect.</li>
-    </ol>
-    </div>
-    <p class="privacy">Sign-in uses Spotify's PKCE flow, so there is no client secret and no server. Your data goes from Spotify straight to this page and nowhere else.</p>
+    <details class="card more">
+      <summary>Can't log in? Use your Spotify data download instead</summary>
+      <div class="field">
+        <label for="uname">Your name (optional)</label>
+        <input id="uname" type="text" maxlength="30" autocomplete="given-name">
+      </div>
+      <div class="drop" id="drop">
+        <strong>Drop the .zip from Spotify here</strong>
+        <small class="sub">Or the Streaming_History .json files inside it.</small>
+        <input id="file" type="file" accept=".zip,.json,application/zip,application/json" multiple>
+      </div>
+      <p class="msg" id="umsg" role="status"></p>
+      <ol class="steps">
+        <li>Open <a href="https://www.spotify.com/account/privacy/" rel="noopener">Spotify account privacy</a>, tick <b>Extended streaming history</b>, and request it.</li>
+        <li>Spotify emails you a download link, usually within a few days.</li>
+        <li>Drop the zip here. It stays on your device.</li>
+      </ol>
+    </details>
   </div>
 </main>
 
