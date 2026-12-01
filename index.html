@@ -349,13 +349,18 @@ function exchange(code){
 }
 function api(path){
   return fetch("https://api.spotify.com/v1"+path,{headers:{Authorization:"Bearer "+token}}).then(function(r){
-    if(!r.ok){var e=new Error("HTTP "+r.status);e.status=r.status;throw e}
+    if(!r.ok){
+      return r.text().then(function(body){
+        var m="";try{var j=JSON.parse(body);m=(j.error&&j.error.message)||j.error_description||""}catch(x){m=body.slice(0,120)}
+        var e=new Error("HTTP "+r.status);e.status=r.status;e.detail=m;e.path=path.split("?")[0];throw e;
+      });
+    }
     return r.json();
   });
 }
 function explain(e){
   if(e.status===401)return "Your Spotify session expired. Press Connect Spotify again.";
-  if(e.status===403)return "Spotify refused access. Add your account email under User Management in the dashboard, and check that the app owner has Premium.";
+  if(e.status===403)return "Spotify refused access"+(e.path?" to "+e.path:"")+(e.detail?" (“"+e.detail+"”)":"")+". The Spotify account you logged in with must be listed under User Management, and the app owner needs Premium.";
   if(e.status===429)return "Spotify says too many requests. Wait a minute and try again.";
   return e.message||"Something went wrong talking to Spotify.";
 }
@@ -742,7 +747,7 @@ function loadWrapped(range){
   setMsg("Loading your music…");
   var q="?time_range="+range+"&limit=50";
   return Promise.all([
-    api("/me"),
+    api("/me").catch(function(){return {}}),
     api("/me/top/artists"+q),
     api("/me/top/tracks"+q),
     api("/me/player/recently-played?limit=50").catch(function(){return {items:[]}})
