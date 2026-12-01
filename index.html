@@ -207,6 +207,11 @@ body{background:#0b0b0c}
 .card h2{line-height:1.3}
 .sub{margin-top:-8px}
 .msg:empty{display:none}
+
+/* Steps: keep each step's text on one flowing line next to its number */
+.steps li{display:block;position:relative;padding-left:44px;min-height:30px;padding-top:4px}
+.steps li::before{position:absolute;left:0;top:0}
+.huge.word{font-size:17cqw;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -512,7 +517,7 @@ function buildUploadSlides(d,name){
   var A=d.artists,T=d.tracks,who=name?esc(name):"";
   S.push({theme:"coral",fg:"ink",html:
     '<p class="say">'+(who?who+", here":"Here")+' is your '+d.year+' in sound.</p>'+
-    '<h2 class="huge">Wrap<br>ped</h2><p class="note">Tap the right side to keep going.</p>'});
+    '<h2 class="huge word">Wrapped</h2><p class="note">Tap the right side to keep going.</p>'});
   S.push({theme:"cobalt",fg:"bone",html:
     '<p class="say">This year you listened for</p>'+
     '<div class="huge accent" data-count="'+totalMin+'">'+fmt(totalMin)+'</div><p class="mid">minutes</p>'+
@@ -585,7 +590,7 @@ function buildSlides(m,demo){
 
   S.push({theme:"coral",fg:"ink",html:
     '<p class="say">'+(who?who+", here":"Here")+' is your music from '+rl+'.</p>'+
-    '<h2 class="huge">Wrap<br>ped</h2>'+
+    '<h2 class="huge word">Wrapped</h2>'+
     '<p class="note">'+(demo?"Demo data with made-up artists. ":"")+'Tap the right side to keep going.</p>'});
 
   if(A.length){
