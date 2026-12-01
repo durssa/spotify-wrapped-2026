@@ -763,8 +763,12 @@ function setMsg(t,err){var m=$(MSG_ID);m.textContent=t;m.className="msg"+(err?" 
 /* Blend Spotify's three time ranges into a "2026 so far" estimate.
    long_term (~12 months) alone over-weights long-time favourites, so recent
    ranges count for more, and items that only rank in long_term sink. */
-var WEIGHTS={long_term:1.0,medium_term:1.4,short_term:0.6};
+/* Songs change fast, so they lean recent. Artists are steadier across a year,
+   so they lean on the 12-month list (friends found that more accurate). */
+var TRACK_WEIGHTS={long_term:1.0,medium_term:1.4,short_term:0.6};
+var ARTIST_WEIGHTS={long_term:1.4,medium_term:1.0,short_term:0.3};
 function blend(lists,recents,isTrack){
+  var WEIGHTS=isTrack?TRACK_WEIGHTS:ARTIST_WEIGHTS;
   var by={},order=[];
   Object.keys(lists).forEach(function(rng){
     (lists[rng]||[]).forEach(function(it,i){
